@@ -1,0 +1,110 @@
+{
+ "lines": {
+  "sql": [
+   "-- dropout_by_governorate",
+   "governorate  learners  dropped  dropout_pct",
+   "Aswan  1  1  100.0",
+   "Ismailia  1  1  100.0",
+   "Minya  1  1  100.0",
+   "Alexandria  4  2  50.0",
+   "Assiut  2  1  50.0",
+   "Giza  3  1  33.3",
+   "Cairo  7  1  14.3",
+   "",
+   "-- early_warning",
+   "learner_id  cohort_city  avg_quiz  missing_quizzes",
+   "LRN-1008  Ismailia  20.0  2",
+   "LRN-1019  Alexandria  30.0  0",
+   "LRN-1003  Giza  35.0  3",
+   "LRN-1023  Cairo  35.0  2",
+   "LRN-1012  Aswan  40.0  0",
+   "LRN-1016  Minya  45.0  4",
+   "LRN-1005  Assiut  47.0  0",
+   ""
+  ]
+ },
+ "calls": [
+  [
+   "I can't keep up, the pace is too fast and I'm thinking of quitting",
+   {
+    "status": "escalated",
+    "route": "human_operator",
+    "ticket_priority": "normal",
+    "learner_id": "LRN-DEMO",
+    "polarity": 0.2,
+    "cues": [
+     "quitting",
+     "too fast",
+     "keep up"
+    ],
+    "entities": {
+     "modules": [],
+     "dates": []
+    },
+    "message": "A human operator will contact you shortly."
+   },
+   59.99381999981779
+  ],
+  [
+   "Where is the submission link for the pandas assignment?",
+   {
+    "status": "answered",
+    "route": "rag_answer",
+    "learner_id": "LRN-DEMO",
+    "polarity": 0,
+    "answer": "Open the assignment page in the learning platform; the submission link is under the task description.",
+    "matched_question": "Where do I find the submission link for an assignment?",
+    "retrieval_score": 0.9722456336021423,
+    "entities": {
+     "modules": [
+      "pandas"
+     ],
+     "dates": []
+    }
+   },
+   43.67182600003616
+  ],
+  [
+   "The n8n workflow is failing on the HTTP node, any tips?",
+   {
+    "status": "escalated",
+    "route": "human_operator",
+    "ticket_priority": "normal",
+    "learner_id": "LRN-DEMO",
+    "polarity": 0,
+    "cues": [
+     "failing"
+    ],
+    "entities": {
+     "modules": [
+      "HTTP node",
+      "n8n"
+     ],
+     "dates": []
+    },
+    "message": "A human operator will contact you shortly."
+   },
+   48.473818000047686
+  ],
+  [
+   "Loved the Gensim Word2Vec session, great instructor!",
+   {
+    "status": "answered",
+    "route": "rag_answer",
+    "learner_id": "LRN-DEMO",
+    "polarity": 0.85,
+    "answer": "Thanks for your message. No FAQ entry matches it, so it has been logged for the support team.",
+    "matched_question": null,
+    "retrieval_score": 0.6304494738578796,
+    "entities": {
+     "modules": [
+      "Gensim",
+      "Word2Vec"
+     ],
+     "dates": []
+    }
+   },
+   46.378959999856306
+  ]
+ ]
+}

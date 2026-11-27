@@ -1,0 +1,46 @@
+{
+  "n_real": 25,
+  "n_high_risk": 8,
+  "cv_real": {
+    "f1_mean": 0.9306666666666666,
+    "f1_std": 0.1162067123706716,
+    "recall_mean": 0.99,
+    "precision_mean": 0.8999999999999999,
+    "folds": 50
+  },
+  "holdout_real": {
+    "n_test": 8,
+    "f1": 0.8571428571428571,
+    "recall": 1.0,
+    "precision": 0.75,
+    "confusion_matrix": [
+      [
+        4,
+        1
+      ],
+      [
+        0,
+        3
+      ]
+    ]
+  },
+  "synthetic_2000": {
+    "n": 2000,
+    "n_test": 500,
+    "f1": 0.9854227405247813,
+    "recall": 1.0,
+    "precision": 0.9712643678160919
+  },
+  "lstm_n": 23,
+  "lstm_cv": {
+    "f1_mean": 0.899424603174603,
+    "acc_mean": 0.8741666666666668
+  },
+  "forget_gate_mean_by_week": [
+    0.576,
+    0.585,
+    0.584,
+    0.578,
+    0.576
+  ]
+}

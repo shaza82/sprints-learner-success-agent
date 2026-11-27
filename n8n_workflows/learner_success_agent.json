@@ -1,0 +1,207 @@
+{
+  "name": "Sprints Learner Success Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "learner-query",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "n1",
+      "name": "Learner Query Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "learner-query"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nif (!body.query || !String(body.query).trim()) {\n  throw new Error('query is required');\n}\nreturn [{ json: { learner_id: body.learner_id || 'unknown', query: String(body.query).trim(), received_at: new Date().toISOString() } }];"
+      },
+      "id": "n2",
+      "name": "Validate Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5055/analyze",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ learner_id: $json.learner_id, query: $json.query }) }}",
+        "options": {
+          "timeout": 3000
+        }
+      },
+      "id": "n3",
+      "name": "TextBlob Sentiment + RAG Service",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "human_operator",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n4",
+      "name": "Deliberative Router (Negative?)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nreturn [{ json: { status: 'escalated', route: 'human_operator', ticket_priority: r.polarity < -0.3 ? 'high' : 'normal', learner_id: r.learner_id, polarity: r.polarity, cues: r.cues, entities: r.entities, message: 'A human operator will contact you shortly.' } }];"
+      },
+      "id": "n5",
+      "name": "Escalate To Human Operator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nreturn [{ json: { status: 'answered', route: 'rag_answer', learner_id: r.learner_id, polarity: r.polarity, answer: r.rag.answer, matched_question: r.rag.matched_question, retrieval_score: r.rag.score, entities: r.entities } }];"
+      },
+      "id": "n6",
+      "name": "RAG Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "n7",
+      "name": "Respond To Learner",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Learner Query Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Input": {
+      "main": [
+        [
+          {
+            "node": "TextBlob Sentiment + RAG Service",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TextBlob Sentiment + RAG Service": {
+      "main": [
+        [
+          {
+            "node": "Deliberative Router (Negative?)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliberative Router (Negative?)": {
+      "main": [
+        [
+          {
+            "node": "Escalate To Human Operator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "RAG Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate To Human Operator": {
+      "main": [
+        [
+          {
+            "node": "Respond To Learner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG Answer": {
+      "main": [
+        [
+          {
+            "node": "Respond To Learner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

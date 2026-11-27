@@ -1,0 +1,26 @@
+learner_id,cohort_city,week_1_quiz,week_2_quiz,week_3_quiz,week_4_quiz,week_5_quiz,project_score,forum_feedback_text,dropped_out
+LRN-1001,Cairo,85,80,75,70,60,65,"I am struggling a bit with PyTorch tensors. The module on Oct 12 was too fast for me.",False
+LRN-1002,Alexandria,95,92,98,95,100,94,"Loved the SQL Advanced joins session! Great instructor.",False
+LRN-1003,Giza,40,30,,,,,"I can't keep up with the math in Week 2. Thinking of quitting.",True
+LRN-1004,Mansoura,78,,82,79,85,88,"Where is the submission link for the pandas assignment due on Nov 5?",False
+LRN-1005,Assiut,60,55,45,40,35,40,"The gradient descent math is very confusing, I am completely lost.",True
+LRN-1006,Cairo,88,85,90,,89,92,"Can someone explain the forget gate in LSTM? The lecture from last Tuesday was cut off.",False
+LRN-1007,Tanta,92,94,91,89,95,,"Really enjoying the generative AI concepts.",False
+LRN-1008,Ismailia,25,20,15,,,,,"Internet issues in my area made me miss the deadline for Sprint 1.",True
+LRN-1009,Cairo,80,85,82,88,90,85,"Are we allowed to use spaCy instead of NLTK for the upcoming project?",False
+LRN-1010,Alexandria,70,72,65,50,,,"The jump from traditional ML to Deep Learning is huge. I need help.",True
+LRN-1011,Port Said,,88,90,85,92,90,"I was sick for week 1 but caught up. The Matplotlib viz session on the 14th was very clear.",False
+LRN-1012,Aswan,50,55,40,30,25,20,"I don't think this bootcamp is for me, the pace is just too fast.",True
+LRN-1013,Cairo,95,98,96,99,100,98,"Outstanding course! Gensim Word2Vec explanation was perfect.",False
+LRN-1014,Giza,65,70,,75,80,72,"Could we get more examples on handling missing data with pandas?",False
+LRN-1015,Suez,85,82,80,78,75,,"When are the final project grades being released?",False
+LRN-1016,Minya,45,,,,,,"I lost my laptop and cannot continue the program.",True
+LRN-1017,Cairo,90,88,92,85,89,91,"n8n workflow is failing on the HTTP node, any tips? Ticket submitted on Nov 22nd.",False
+LRN-1018,Fayoum,60,65,70,75,80,77,"Slowly getting the hang of it, TextBlob makes sentiment analysis so easy.",False
+LRN-1019,Alexandria,30,45,40,20,15,10,"This is the worst experience, none of the code from the notebook works.",True
+LRN-1020,Cairo,78,80,82,75,,80,"Good material but the Jupyter notebook server keeps crashing for me.",False
+LRN-1021,Giza,88,89,,91,85,88,"I missed week 3 due to a power outage in Giza, but I reviewed the recordings.",False
+LRN-1022,Mansoura,95,,92,89,94,90,"The supervised learning sprint was excellent. Ready to move onto sequences.",False
+LRN-1023,Cairo,35,40,30,,,,,"Dropping out. The curriculum requires more statistics background than I currently have.",True
+LRN-1024,Alexandria,82,80,85,84,86,85,"Can we get an extension on the Capstone? The RAG implementation is taking a while.",False
+LRN-1025,Assiut,75,70,65,,55,60,"Falling behind a bit on PyTorch, but the TAs have been very helpful.",False

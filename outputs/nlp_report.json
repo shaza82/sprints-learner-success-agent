@@ -1,0 +1,472 @@
+{
+  "entities": {
+    "LRN-1001": {
+      "modules": [
+        "PyTorch",
+        "tensors"
+      ],
+      "dates": [
+        "Oct 12"
+      ]
+    },
+    "LRN-1002": {
+      "modules": [
+        "SQL Advanced"
+      ],
+      "dates": []
+    },
+    "LRN-1003": {
+      "modules": [],
+      "dates": [
+        "Week 2"
+      ]
+    },
+    "LRN-1004": {
+      "modules": [
+        "pandas"
+      ],
+      "dates": [
+        "Nov 5"
+      ]
+    },
+    "LRN-1005": {
+      "modules": [
+        "gradient descent"
+      ],
+      "dates": []
+    },
+    "LRN-1006": {
+      "modules": [
+        "forget gate",
+        "LSTM"
+      ],
+      "dates": [
+        "last Tuesday"
+      ]
+    },
+    "LRN-1007": {
+      "modules": [
+        "generative AI"
+      ],
+      "dates": []
+    },
+    "LRN-1008": {
+      "modules": [],
+      "dates": []
+    },
+    "LRN-1009": {
+      "modules": [
+        "NLTK",
+        "spaCy"
+      ],
+      "dates": []
+    },
+    "LRN-1010": {
+      "modules": [
+        "Deep Learning"
+      ],
+      "dates": []
+    },
+    "LRN-1011": {
+      "modules": [
+        "Matplotlib"
+      ],
+      "dates": [
+        "the 14th",
+        "week 1"
+      ]
+    },
+    "LRN-1012": {
+      "modules": [],
+      "dates": []
+    },
+    "LRN-1013": {
+      "modules": [
+        "Gensim",
+        "Word2Vec"
+      ],
+      "dates": []
+    },
+    "LRN-1014": {
+      "modules": [
+        "missing data",
+        "pandas"
+      ],
+      "dates": []
+    },
+    "LRN-1015": {
+      "modules": [],
+      "dates": []
+    },
+    "LRN-1016": {
+      "modules": [],
+      "dates": []
+    },
+    "LRN-1017": {
+      "modules": [
+        "HTTP node",
+        "n8n"
+      ],
+      "dates": [
+        "Nov 22nd"
+      ]
+    },
+    "LRN-1018": {
+      "modules": [
+        "sentiment analysis",
+        "TextBlob"
+      ],
+      "dates": []
+    },
+    "LRN-1019": {
+      "modules": [],
+      "dates": []
+    },
+    "LRN-1020": {
+      "modules": [
+        "Jupyter"
+      ],
+      "dates": []
+    },
+    "LRN-1021": {
+      "modules": [],
+      "dates": [
+        "week 3"
+      ]
+    },
+    "LRN-1022": {
+      "modules": [
+        "supervised learning"
+      ],
+      "dates": []
+    },
+    "LRN-1023": {
+      "modules": [],
+      "dates": []
+    },
+    "LRN-1024": {
+      "modules": [
+        "Capstone",
+        "RAG"
+      ],
+      "dates": []
+    },
+    "LRN-1025": {
+      "modules": [
+        "PyTorch"
+      ],
+      "dates": []
+    }
+  },
+  "routing": [
+    {
+      "learner_id": "LRN-1001",
+      "dropped_out": 0,
+      "polarity": 0.2,
+      "subjectivity": 0.6,
+      "cues": [
+        "struggling",
+        "too fast"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1002",
+      "dropped_out": 0,
+      "polarity": 0.667,
+      "subjectivity": 0.717,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1003",
+      "dropped_out": 1,
+      "polarity": 0.0,
+      "subjectivity": 0.0,
+      "cues": [
+        "quitting",
+        "keep up"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1004",
+      "dropped_out": 0,
+      "polarity": -0.125,
+      "subjectivity": 0.375,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1005",
+      "dropped_out": 1,
+      "polarity": -0.145,
+      "subjectivity": 0.46,
+      "cues": [
+        "confusing",
+        "lost",
+        "completely lost"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1006",
+      "dropped_out": 0,
+      "polarity": 0.0,
+      "subjectivity": 0.067,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1007",
+      "dropped_out": 0,
+      "polarity": 0.5,
+      "subjectivity": 0.6,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1008",
+      "dropped_out": 1,
+      "polarity": 0.0,
+      "subjectivity": 0.0,
+      "cues": [
+        "miss the deadline"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1009",
+      "dropped_out": 0,
+      "polarity": 0.0,
+      "subjectivity": 0.0,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1010",
+      "dropped_out": 1,
+      "polarity": 0.133,
+      "subjectivity": 0.683,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1011",
+      "dropped_out": 0,
+      "polarity": -0.292,
+      "subjectivity": 0.678,
+      "cues": [],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1012",
+      "dropped_out": 1,
+      "polarity": 0.2,
+      "subjectivity": 0.6,
+      "cues": [
+        "too fast"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1013",
+      "dropped_out": 0,
+      "polarity": 0.812,
+      "subjectivity": 0.938,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1014",
+      "dropped_out": 0,
+      "polarity": 0.15,
+      "subjectivity": 0.275,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1015",
+      "dropped_out": 0,
+      "polarity": 0.0,
+      "subjectivity": 1.0,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1016",
+      "dropped_out": 1,
+      "polarity": 0.0,
+      "subjectivity": 0.0,
+      "cues": [
+        "cannot",
+        "lost",
+        "continue the program"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1017",
+      "dropped_out": 0,
+      "polarity": 0.0,
+      "subjectivity": 0.0,
+      "cues": [
+        "failing"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1018",
+      "dropped_out": 0,
+      "polarity": 0.067,
+      "subjectivity": 0.617,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1019",
+      "dropped_out": 1,
+      "polarity": -1.0,
+      "subjectivity": 1.0,
+      "cues": [
+        "worst",
+        "none of the code"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1020",
+      "dropped_out": 0,
+      "polarity": 0.7,
+      "subjectivity": 0.6,
+      "cues": [
+        "crashing"
+      ],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1021",
+      "dropped_out": 0,
+      "polarity": -0.125,
+      "subjectivity": 0.375,
+      "cues": [],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1022",
+      "dropped_out": 0,
+      "polarity": 0.6,
+      "subjectivity": 0.75,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1023",
+      "dropped_out": 1,
+      "polarity": 0.25,
+      "subjectivity": 0.45,
+      "cues": [
+        "dropping"
+      ],
+      "route": "human_operator"
+    },
+    {
+      "learner_id": "LRN-1024",
+      "dropped_out": 0,
+      "polarity": 0.0,
+      "subjectivity": 0.0,
+      "cues": [],
+      "route": "rag_answer"
+    },
+    {
+      "learner_id": "LRN-1025",
+      "dropped_out": 0,
+      "polarity": -0.1,
+      "subjectivity": 0.5,
+      "cues": [
+        "behind",
+        "falling"
+      ],
+      "route": "human_operator"
+    }
+  ],
+  "similar": {
+    "lstm": [
+      [
+        "gate",
+        0.808
+      ],
+      [
+        "lecture",
+        0.795
+      ],
+      [
+        "explain",
+        0.78
+      ],
+      [
+        "questions",
+        0.772
+      ]
+    ],
+    "pytorch": [
+      [
+        "tensors",
+        0.898
+      ],
+      [
+        "bit",
+        0.886
+      ],
+      [
+        "struggling",
+        0.877
+      ],
+      [
+        "falling",
+        0.84
+      ]
+    ],
+    "sentiment": [
+      [
+        "analysis",
+        0.945
+      ],
+      [
+        "textblob",
+        0.934
+      ],
+      [
+        "easy",
+        0.916
+      ],
+      [
+        "logic",
+        0.916
+      ]
+    ]
+  },
+  "oov_demo": {
+    "word": "pytorchh",
+    "in_word2vec": false,
+    "fasttext_neighbours": [
+      [
+        "pytorch",
+        0.997
+      ],
+      [
+        "struggling",
+        0.9
+      ],
+      [
+        "bit",
+        0.894
+      ]
+    ]
+  },
+  "escalation": {
+    "escalated": 12,
+    "dropouts": 8,
+    "dropouts_escalated": 7
+  }
+}

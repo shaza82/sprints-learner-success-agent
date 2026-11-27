@@ -1,0 +1,11 @@
+# Entity-Relationship design (Mermaid erDiagram syntax); rendered image: docs/erd.png
+erDiagram
+    COHORTS ||--o{ LEARNERS : "enrols"
+    LEARNERS ||--o{ GRADES : "earns"
+    COURSE_MODULES ||--o{ GRADES : "is graded in"
+    LEARNERS ||--o{ SUPPORT_TICKETS : "raises"
+    COHORTS { int cohort_id PK  text cohort_city  text governorate }
+    COURSE_MODULES { int module_id PK  int week_number  text module_name }
+    LEARNERS { text learner_id PK  int cohort_id FK  real project_score  int dropped_out }
+    GRADES { int grade_id PK  text learner_id FK  int module_id FK  real quiz_score }
+    SUPPORT_TICKETS { int ticket_id PK  text learner_id FK  text feedback_text }

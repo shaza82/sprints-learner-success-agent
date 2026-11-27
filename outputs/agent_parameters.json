@@ -1,0 +1,28 @@
+{
+  "risk_threshold": 0.5,
+  "features": [
+    "mean_quiz",
+    "min_quiz",
+    "last_quiz",
+    "trend_slope",
+    "n_missing_quizzes",
+    "project_missing",
+    "project_score"
+  ],
+  "sentiment_escalation_threshold": -0.05,
+  "latency_budget_ms": 3500,
+  "latent_cluster_centers": [
+    [
+      -1.2879999876022339,
+      4.11899995803833
+    ],
+    [
+      0.7580000162124634,
+      -0.8109999895095825
+    ]
+  ],
+  "cluster_dropout_rate": {
+    "0": 0.0,
+    "1": 0.6666666666666666
+  }
+}
