@@ -1,0 +1,55 @@
+// Sprints Executive Dashboard - DAX (paste into Power BI Desktop > Model view > New column / New measure)
+// Source: SQLite database data/sprints_analytics.db (star schema), tables:
+//   fact_learner_performance, dim_learner, dim_cohort, dim_date, dim_assignment_type
+
+// ---------- Calculated columns (ROW CONTEXT: evaluated once per row of the table) ----------
+// On fact_learner_performance
+Weighted Score =
+    fact_learner_performance[score]
+        * RELATED ( dim_assignment_type[weight] )            // row context + RELATED crosses the 1->* relationship
+
+Risk Flag =
+    IF (
+        fact_learner_performance[readiness_score] < 70
+            || fact_learner_performance[attendance_rate] < 0.8
+            || RELATED ( dim_learner[match_status] ) = "Dropped Out",
+        1,
+        0
+    )
+
+// On dim_cohort
+Market = IF ( dim_cohort[city] = "Cairo", "Egypt", "KSA" )
+
+// ---------- Aggregate measures (FILTER CONTEXT) ----------
+Learners = DISTINCTCOUNT ( fact_learner_performance[learner_key] )
+
+Avg Readiness = AVERAGE ( fact_learner_performance[readiness_score] )
+
+Placement Rate =                                              // measure 1: placement probability = matched / learners
+    DIVIDE (
+        CALCULATE (
+            DISTINCTCOUNT ( fact_learner_performance[learner_key] ),
+            dim_learner[match_status] = "Matched"
+        ),
+        [Learners]
+    )
+
+High Readiness Share =                                        // measure 2: share of learners with readiness >= 85
+    DIVIDE (
+        CALCULATE (
+            DISTINCTCOUNT ( fact_learner_performance[learner_key] ),
+            fact_learner_performance[readiness_score] >= 85
+        ),
+        [Learners]
+    )
+
+Employer Placement Probability =                              // measure 3: overall probability, readiness-adjusted
+    VAR matched   = [Placement Rate]
+    VAR readiness = DIVIDE ( [Avg Readiness], 100 )
+    RETURN ROUND ( ( matched * 0.5 ) + ( readiness * 0.5 ), 3 )
+
+At Risk Learners =
+    CALCULATE (
+        DISTINCTCOUNT ( fact_learner_performance[learner_key] ),
+        fact_learner_performance[Risk Flag] = 1
+    )

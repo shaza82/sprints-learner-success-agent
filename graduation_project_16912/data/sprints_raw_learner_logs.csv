@@ -1,0 +1,29 @@
+learner_id,cohort_id,assignment_score,quiz_score,attendance_rate,platform_engagement_time,employer_match_status
+L-1001,Cairo_Data_01,85.5,90.0,0.95,1200,Matched
+L-1002,Riyadh_Data_01,,88.5,0.92,1050,Pending
+L-1003,Cairo-Data-01,92.0,85,98%,900,Unmatched
+L-1004,Riyadh_Data_02,78.0,80.0,0.85,"15 hrs",Pending
+L-1005,Cairo_Data_02,88.5,,0.88,1100,Matched
+L-1006,Riyadh_Data_01,105.0,95.0,0.99,1350,"Matched, STC"
+L-1007,Cairo_Data_01,70.0,65.0,0.75,800,
+L-1008, Riyadh_Data_02 ,80.5,82.0, 0.90 , 1000 ,Pending
+L-1009,Cairo_Data_02,Eighty,,0.80,950,Unmatched
+L-1010,Riyadh_Data_01,95.0,91.0,95/100,1220,Matched
+L-1011,Cairo_Data_01,,,,,
+L-1012,Riyadh_Data_02,60.0,75.0,0.82,-150,Pending
+L-1013,Cairo_Data_01,89.5,87.0,0.94,1150,"Matched, Vodafone Egypt"
+L-1014,Riyadh_Data_01,99.0,98.5,1.0,1400,TBD
+,Cairo_Data_02,85.0,80.0,0.88,1020,Pending
+L-1016,Riyadh_Data_02,91.0,93.5,0.96,1250,Matched
+L-1017,Cairo_Data_01,"8,5",90.0,0.91,1080,Pending
+L-1018,Cairo_Data_02,77.5,82.0,0.87,990,Unmatched
+L-1019,Riyadh_Data_01,65.0,70.0,0.70,0,Unmatched
+L-1020,cairo_data_01,88.0,89.5,0.92,1110,Pending
+L-1021,Cairo_Data_01,N/A,85.0,0.85,N/A,Pending
+L-1022,Riyadh_Data_02,85%,90.0,0.93,1160,Matched
+L-1023,Cairo_Data_02,73.5,60.0,0.78,850,"Matched, Fawry"
+L-1024,Riyadh_Data_01,94.0,92.0,,1280,"Matched, STC"
+L-1025,Cairo_Data_01,68.0,71.0,0.81,900,Unmatched
+L-1026,Riyadh_Data_02,82.5,88.5,0.89,"1.2k mins",Pending
+L-1027,Cairo_Data_02,91.5,94.0,0.97,1300,"Matched, Talabat"
+L-1028,Riyadh_Data_01,None,None,0.50,450,Dropped Out
