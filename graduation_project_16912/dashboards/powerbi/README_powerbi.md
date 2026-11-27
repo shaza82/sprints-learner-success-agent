@@ -1,6 +1,8 @@
 # Power BI executive dashboard - build notes
 
-**Status:** `sprints_executive_dashboard.pbix` could NOT be produced in this delivery. A .pbix is a binary
+**Status:** `sprints_executive_dashboard.pbix` is now included (built in Power BI Desktop from `sprints_model_data.xlsx`). The notes below are the original build spec.
+
+_Original note:_ the pbix could not be produced earlier. A .pbix is a binary
 package that only Power BI Desktop can write, and Power BI Desktop was not available in the build environment.
 Nothing was faked: this folder contains the exact model and measures to rebuild it in ~15 minutes.
 

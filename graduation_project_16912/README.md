@@ -9,7 +9,7 @@ src/sql_queries.sql          advanced SQL (joins, aggregations, at-risk filter f
 data/sprints_raw_learner_logs.csv   raw starter file
 data/sprints_analytics.db    cleaned SQLite star schema (foreign keys enforced)
 dashboards/sprints_tactical_dashboard.xlsx   tactical Excel dashboard (conditional formatting, charts, Power Query M)
-dashboards/powerbi/          Power BI model notes + measures.dax (see status below)
+dashboards/powerbi/          Power BI model notes + measures.dax 
 docs/sprints_methodology_report.pdf   methodology, ERD, insights
 docs/sprints_final_presentation.pptx  9-slide management deck
 docs/sprints_demo_walkthrough.mp4     ~5 min rendered walkthrough (captions, no voice-over)
@@ -41,7 +41,7 @@ Python 3.8+, standard library only (csv, re, sqlite3, datetime, os, sys).
 | Referential integrity | `PRAGMA foreign_keys=ON`, FK constraints, `PRAGMA foreign_key_check` = 0 rows |
 
 ## Honest status / limitations
-- **`sprints_executive_dashboard.pbix` is NOT included.** A .pbix can only be written by Power BI Desktop, which was not available. `dashboards/powerbi/` holds the model, all DAX and the page/drill-down design to rebuild it.
+- `dashboards/powerbi/sprints_executive_dashboard.pbix` was built in Power BI Desktop. The data source is `sprints_model_data.xlsx`, an export of the 5 star-schema tables from `sprints_analytics.db` (the SQLite ODBC driver was not available). It contains the 5 related tables, 3 calculated columns, 6 DAX measures, and 3 pages (MENA overview with Market > city > cohort drill-down, cohort health, learner profile with drill-through). Visuals are functional but plain (default theme, not styled with the brand colours).
 - The Excel Power Query step is documented as M code (sheet `PowerQuery_M`) and the pivoted data is on `Cohort_Summary`; charts are standard Excel charts, not PivotCharts.
 - The starter CSV has 28 rows (the kickoff deck mentions 5,000+) and one snapshot with no daily timestamps.
 - The discovery-call MP3 was not transcribed.
