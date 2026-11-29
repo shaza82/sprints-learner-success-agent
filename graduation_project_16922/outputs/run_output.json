@@ -1,0 +1,79 @@
+{
+  "advise": {
+    "answer": "From the curriculum (s2_langgraph_memory_threads.md): When the same thread id is used again the graph resumes with the stored messages, giving multi-turn memory and preventing context amnesia across sessions. MemorySaver keeps those snapshots in process memory and is ideal for development and teaching; production systems swap it for a database-backed saver without changing the graph.\nMona Ali (SPR-1002, Backend): 8 modules completed, python score 78, target 18,000 EGP/month, preferred employers Vodafone Egypt, e& Egypt, status 'In Progress'.",
+    "trace": [
+      "router: intent=advise",
+      "router: intent=advise",
+      "advisor: retrieve#1 1 chunks in 7.0 ms sufficient=False",
+      "advisor: reformulated query after weak context",
+      "advisor: retrieve#2 5 chunks in 6.5 ms sufficient=True",
+      "advisor: ReAct SQL lookup -> found",
+      "advisor: advice composed",
+      "placement: no recommendation requested",
+      "orchestrator: turn complete"
+    ],
+    "retrieval_ms": 6.5,
+    "rag_attempts": 2
+  },
+  "memory": {
+    "answer": "From the curriculum (sprints_bootcamp_handbook.md): The platform stores the conversation under the learner's own thread so that a follow-up such as what about my second employer is understood in context. Advisors compare the target with the typical range of the partner companies the learner prefers.\n(Continuing our conversation - your earlier question was: 'How do I stop the bot forgetting me between sessions?')\nYour second preferred employer is e& Egypt.\nMona Ali (SPR-1002, Backend): 8 modules completed, python score 78, target 18,000 EGP/month, preferred employers Vodafone Egypt, e& Egypt, status 'In Progress'.",
+    "messages_in_thread": 6
+  },
+  "assess_good": {
+    "answer": "Grade: 100/100 - PASS\n- [correctness] +60/60: output '110' matches the expected output\n- [error_handling] +15/15: uses try/except around the risky step\n- [readability] +15/15: has a docstring or comments explaining intent\n- [efficiency] +10/10: single clear pass over the data",
+    "refinements": 3,
+    "trace": [
+      "router: intent=assess",
+      "router: intent=assess",
+      "assessor: sandbox run finished",
+      "assessor: grade round 0 -> 60 (pass), 1 criteria",
+      "assessor: judge approved=False issues=3",
+      "assessor: refinement 1/3",
+      "assessor: grade round 1 -> 75 (pass), 2 criteria",
+      "assessor: judge approved=False issues=2",
+      "assessor: refinement 2/3",
+      "assessor: grade round 2 -> 90 (pass), 3 criteria",
+      "assessor: judge approved=False issues=1",
+      "assessor: refinement 3/3",
+      "assessor: grade round 3 -> 100 (pass), 4 criteria",
+      "assessor: judge approved=True issues=0",
+      "assessor: finished",
+      "orchestrator: turn complete"
+    ]
+  },
+  "assess_buggy": {
+    "answer": "Grade: 17/100 - FAIL\n- [correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else\n- [error_handling] +0/15: no error handling and the run raised an exception\n- [readability] +7/15: add a docstring or comments\n- [efficiency] +10/10: single clear pass over the data",
+    "refinements": 3
+  },
+  "hitl": {
+    "interrupt": {
+      "type": "placement_approval",
+      "request": {
+        "learner_id": "SPR-1001",
+        "name": "Ahmed Youssef",
+        "employer": "Fawry",
+        "tier1": true,
+        "score": 95,
+        "modules": 12
+      },
+      "question": "Approve sending Ahmed Youssef (SPR-1001) to Fawry?"
+    },
+    "decision": "approve - verified by placement lead",
+    "answer": "From the curriculum (s2_evaluator_optimizer_hitl_protocols.md, sprints_bootcamp_handbook.md): In the career orchestrator a placement recommendation for a tier-1 partner such as Fawry is never released before a human approves it. Tier-1 partners are the most selective and the most valuable to the program, and Fawry is the reference example.\nAhmed Youssef (SPR-1001, Advanced Agentic AI): 12 modules completed, python score 95, target 30,000 EGP/month, preferred employers Fawry, Swvl, status 'Ready for Placement'.\nPlacement recommendation for Fawry APPROVED by a human placement expert and released.",
+    "placement": {
+      "learner_id": "SPR-1001",
+      "name": "Ahmed Youssef",
+      "employer": "Fawry",
+      "tier1": true,
+      "score": 95,
+      "modules": 12,
+      "released": true
+    }
+  },
+  "fallback_repl": {
+    "answer": "Unable to verify: the code runner could not execute the submission (import of os is not allowed in the sandbox). Please ask a human coach to review it."
+  },
+  "fallback_db": {
+    "answer": "From the curriculum (s1_langchain_ingestion.md, sprints_bootcamp_handbook.md): A module ends with a short Python or project assignment, and the platform records the number of completed modules and the latest python assignment score for each learner. Practical checklist for ingestion: load every markdown file, attach the file name as metadata, split with the 500/50 rule, assign stable ids such as source-chunk-index so that re-running the pipeline updates rather than duplicates, and print how many chunks were stored.\n(Continuing our conversation - your earlier question was: 'Please grade my code')\nUnable to verify: the learner record for SPR-1004 could not be read."
+  }
+}

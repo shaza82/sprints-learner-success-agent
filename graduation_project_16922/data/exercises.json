@@ -1,0 +1,5 @@
+{
+  "ex_even_sum": {"prompt": "Print the sum of the even numbers from 1 to 20.", "expected_stdout": "110"},
+  "ex_reverse": {"prompt": "Print the word 'sprints' reversed.", "expected_stdout": "stnirps"},
+  "ex_count_vowels": {"prompt": "Print the number of vowels in 'agentic orchestration'.", "expected_stdout": "8"}
+}

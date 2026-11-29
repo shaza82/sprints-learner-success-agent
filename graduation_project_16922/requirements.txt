@@ -1,0 +1,10 @@
+langgraph>=1.0
+langchain-core>=1.0
+langchain>=1.0
+pydantic>=2.5
+chromadb>=1.0
+pytest>=8.0
+nbformat
+nbconvert
+ipykernel
+# optional: set OPENAI_API_KEY and `pip install langchain-openai` to use a real model instead of the offline one

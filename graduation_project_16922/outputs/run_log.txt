@@ -1,0 +1,409 @@
+[setup] SQLite learners loaded: 25 | ChromaDB: {'documents': 8, 'chunks': 9, 'stored': 9}
+
+==============================================================================
+SCENARIO: advise - Agentic RAG with self-reflection + ReAct SQL tool (student SPR-1002)
+==============================================================================
+  [HumanMessage] learner->orchestrator :: How do I stop the bot forgetting me between sessions?
+  [router] intent=advise
+  [rag] attempt 1 query='How do I stop the bot forgetting me between sessions?' -> 1 chunks, 7.0 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How do I stop the bot forgetting me between sessions? context amnesia MemorySaver checkpoi'
+  [rag] attempt 2 query='How do I stop the bot forgetting me between sessions? context amnesia ' -> 5 chunks, 6.5 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_92c84d0e :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_langgraph_memory_threads.md): When the same thread id is used again the graph resumes with the stored messages, giving multi-turn memory and preventing context amnesia across sessions. MemorySaver
+
+==============================================================================
+SCENARIO: memory - same student, second turn on the same thread (MemorySaver)
+==============================================================================
+  [HumanMessage] learner->orchestrator :: what about my second employer?
+  [router] intent=advise
+  [rag] attempt 1 query='what about my second employer?' -> 1 chunks, 6.7 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_fff98395 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (sprints_bootcamp_handbook.md): The platform stores the conversation under the learner's own thread so that a follow-up such as what about my second employer is understood in context. Advisors compare
+
+==============================================================================
+SCENARIO: assess - sandboxed grading + evaluator-optimizer loop (student SPR-1003)
+==============================================================================
+  [HumanMessage] learner->orchestrator :: Please grade my code for the even-sum exercise
+  [router] intent=assess
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'def even_sum(limit):\n    """Return the sum of even numbers f'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":75,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +15/15: uses try/except around the risky step"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":90,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +15/15: uses try/except around the risky step","[readability] +15/15: has a docstring or comments explaini
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":100,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +15/15: uses try/except around the risky step","[readability] +15/15: has a docstring or comments explain
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] orchestrator->learner :: Grade: 100/100 - PASS - [correctness] +60/60: output '110' matches the expected output - [error_handling] +15/15: uses try/except around the risky step - [readability] +15/15: has a docstring or comments explaining inten
+  [HumanMessage] learner->orchestrator :: Please grade my code for the even-sum exercise
+  [router] intent=assess
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'total = 0\nfor n in range(1, 21):\n    if n % 2 == 0:\n        '}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "", "error": "NameError: name 'totl' is not defined. Did you mean: 'total'?", "returncode": 1}
+  [AIMessage] grader :: {"score":0,"feedback_points":["[correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else"],"pass_status":"fail"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":0,"feedback_points":["[correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else","[error_handling] +0/15: no error handling and the r
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":7,"feedback_points":["[correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else","[error_handling] +0/15: no error handling and the r
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":17,"feedback_points":["[correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else","[error_handling] +0/15: no error handling and the 
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] orchestrator->learner :: Grade: 17/100 - FAIL - [correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else - [error_handling] +0/15: no error handling and the run raise
+
+==============================================================================
+SCENARIO: hitl - placement recommendation for tier-1 partner Fawry pauses for a human (student SPR-1001)
+==============================================================================
+  [HumanMessage] learner->orchestrator :: Can you recommend me for a job placement at Fawry? What should I know?
+  [router] intent=advise
+  [rag] attempt 1 query='Can you recommend me for a job placement at Fawry? What should I know?' -> 5 chunks, 6.1 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1001'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_c71bba31 :: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] graph paused. Payload for the reviewer: {"type": "placement_approval", "request": {"learner_id": "SPR-1001", "name": "Ahmed Youssef", "employer": "Fawry", "tier1": true, "score": 95, "modules": 12}, "question": "Approve sending Ahmed Youssef (SPR-1001) to Fawry?"}
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] human decision: approve - verified by placement lead
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_evaluator_optimizer_hitl_protocols.md, sprints_bootcamp_handbook.md): In the career orchestrator a placement recommendation for a tier-1 partner such as Fawry is never released before a human appr
+
+==============================================================================
+SCENARIO: fallback - tools fail, the agent answers 'Unable to verify'
+==============================================================================
+  [HumanMessage] learner->orchestrator :: Please grade my code
+  [router] intent=assess
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': "import os\nprint(os.listdir('.'))\n"}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: Unable to verify: import of os is not allowed in the sandbox
+  [AIMessage] orchestrator->learner :: Unable to verify: the code runner could not execute the submission (import of os is not allowed in the sandbox). Please ask a human coach to review it.
+  [HumanMessage] learner->orchestrator :: What does the readiness status mean, and how many modules have I completed?
+  [router] intent=advise
+  [rag] attempt 1 query='What does the readiness status mean, and how many modules have I compl' -> 1 chunks, 5.7 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'What does the readiness status mean, and how many modules have I completed? completed modu'
+  [rag] attempt 2 query='What does the readiness status mean, and how many modules have I compl' -> 3 chunks, 6.6 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1004'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: Unable to verify: learner database error (unable to open database file).
+  [ToolMessage] sql-tool tool_call_id=call_1c4d39db :: Unable to verify: learner database error (unable to open database file).
+  [AIMessage] orchestrator->learner :: From the curriculum (s1_langchain_ingestion.md, sprints_bootcamp_handbook.md): A module ends with a short Python or project assignment, and the platform records the number of completed modules and the latest python assig
+
+[done] results saved to outputs/run_output.json
+  [HumanMessage] learner->orchestrator :: How many modules are left for me?
+  [router] intent=advise
+  [rag] attempt 1 query='How many modules are left for me?' -> 2 chunks, 7.2 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_17ebb044 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (s1_langchain_ingestion.md, sprints_bootcamp_handbook.md): Learners often ask how many modules remain, which employers fit their salary target, what to improve before an interview and why a python ass
+  [HumanMessage] learner->orchestrator :: grade my code
+  [router] intent=assess
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'print(110)'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":70,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":77,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +7/15: add a docstring or comment
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":87,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +7/15: add a docstring or comment
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] orchestrator->learner :: Grade: 87/100 - PASS - [correctness] +60/60: output '110' matches the expected output - [error_handling] +10/15: runs cleanly but has no try/except for bad input - [readability] +7/15: add a docstring or comments - [effi
+  [HumanMessage] learner->orchestrator :: How do I stop the bot forgetting me between sessions?
+  [router] intent=advise
+  [rag] attempt 1 query='How do I stop the bot forgetting me between sessions?' -> 1 chunks, 8.0 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How do I stop the bot forgetting me between sessions? context amnesia MemorySaver checkpoi'
+  [rag] attempt 2 query='How do I stop the bot forgetting me between sessions? context amnesia ' -> 5 chunks, 7.0 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_035eb96e :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_langgraph_memory_threads.md): When the same thread id is used again the graph resumes with the stored messages, giving multi-turn memory and preventing context amnesia across sessions. MemorySaver
+  [HumanMessage] learner->orchestrator :: what about my second employer?
+  [router] intent=advise
+  [rag] attempt 1 query='what about my second employer?' -> 1 chunks, 7.0 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_a8d9dcf0 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (sprints_bootcamp_handbook.md): The platform stores the conversation under the learner's own thread so that a follow-up such as what about my second employer is understood in context. Advisors compare
+  [HumanMessage] learner->orchestrator :: How many modules have I completed?
+  [router] intent=advise
+  [rag] attempt 1 query='How many modules have I completed?' -> 1 chunks, 6.8 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How many modules have I completed? completed modules readiness status track'
+  [rag] attempt 2 query='How many modules have I completed? completed modules readiness status ' -> 3 chunks, 5.0 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How many modules have I completed? completed modules readiness status track completed modu'
+  [rag] attempt 3 query='How many modules have I completed? completed modules readiness status ' -> 3 chunks, 5.9 ms (budget ok=True), sufficient=False
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1003'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1003; name=Karim Hassan; track=Frontend; completed_modules=15; python_score=88; target_salary_egp=15000; preferred_employers=Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_7cc42bef :: learner_id=SPR-1003; name=Karim Hassan; track=Frontend; completed_modules=15; python_score=88; target_salary_egp=15000; preferred_employers=Swvl; readiness=Ready for Placement
+  [AIMessage] orchestrator->learner :: Unable to verify: no curriculum passage answered this question reliably (search attempts: 3). Karim Hassan (SPR-1003, Frontend): 15 modules completed, python score 88, target 15,000 EGP/month, preferred employers Swvl, s
+  [HumanMessage] learner->orchestrator :: How do I stop the bot forgetting me between sessions?
+  [router] intent=advise
+  [rag] attempt 1 query='How do I stop the bot forgetting me between sessions?' -> 1 chunks, 5.8 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How do I stop the bot forgetting me between sessions? context amnesia MemorySaver checkpoi'
+  [rag] attempt 2 query='How do I stop the bot forgetting me between sessions? context amnesia ' -> 5 chunks, 6.4 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_792dcff4 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_langgraph_memory_threads.md): When the same thread id is used again the graph resumes with the stored messages, giving multi-turn memory and preventing context amnesia across sessions. MemorySaver
+  [HumanMessage] learner->orchestrator :: which spices go in koshari
+  [router] intent=advise
+  [rag] attempt 1 query='which spices go in koshari' -> 3 chunks, 6.8 ms (budget ok=True), sufficient=False
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_ddd9991d :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: Unable to verify: no curriculum passage answered this question reliably (search attempts: 1). Mona Ali (SPR-1002, Backend): 8 modules completed, python score 78, target 18,000 EGP/month, preferred employers Vodafone Egyp
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'def f():\n    """doc"""\n    return 110\n\nprint(f())\n'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":70,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":85,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +15/15: has a docstring or commen
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":95,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +15/15: has a docstring or commen
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'print(110)'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["still not good enough"]}
+  [loop] refinement 1/3: ['still not good enough']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["still not good enough"]}
+  [loop] refinement 2/3: ['still not good enough']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["still not good enough"]}
+  [loop] refinement 3/3: ['still not good enough']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["still not good enough"]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'import os'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: Unable to verify: import of os is not allowed in the sandbox
+  [HumanMessage] learner->orchestrator :: Recommend me for a placement at Fawry
+  [router] intent=advise
+  [rag] attempt 1 query='Recommend me for a placement at Fawry' -> 2 chunks, 6.6 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1001'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_1bcbe9af :: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] human decision: approve
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_evaluator_optimizer_hitl_protocols.md, sprints_bootcamp_handbook.md): In the career orchestrator a placement recommendation for a tier-1 partner such as Fawry is never released before a human appr
+  [HumanMessage] learner->orchestrator :: Recommend me for a placement at Fawry
+  [router] intent=advise
+  [rag] attempt 1 query='Recommend me for a placement at Fawry' -> 2 chunks, 6.5 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1001'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_6ddbba55 :: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] human decision: reject
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_evaluator_optimizer_hitl_protocols.md, sprints_bootcamp_handbook.md): In the career orchestrator a placement recommendation for a tier-1 partner such as Fawry is never released before a human appr
+  [HumanMessage] learner->orchestrator :: Can you recommend me for a job placement?
+  [router] intent=advise
+  [rag] attempt 1 query='Can you recommend me for a job placement?' -> 1 chunks, 6.1 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'Can you recommend me for a job placement? tier-1 partner human approval placement recommen'
+  [rag] attempt 2 query='Can you recommend me for a job placement? tier-1 partner human approva' -> 3 chunks, 8.5 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1003'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1003; name=Karim Hassan; track=Frontend; completed_modules=15; python_score=88; target_salary_egp=15000; preferred_employers=Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_c89d75b2 :: learner_id=SPR-1003; name=Karim Hassan; track=Frontend; completed_modules=15; python_score=88; target_salary_egp=15000; preferred_employers=Swvl; readiness=Ready for Placement
+  [AIMessage] orchestrator->learner :: From the curriculum (sprints_bootcamp_handbook.md): This human approval rule exists because a poor introduction to a tier-1 partner can damage the relationship for the whole cohort. Every placement recommendation address
+  [HumanMessage] learner->orchestrator :: How many modules are left for me?
+  [router] intent=advise
+  [rag] attempt 1 query='How many modules are left for me?' -> 2 chunks, 7.1 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_7eaeb567 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (s1_langchain_ingestion.md, sprints_bootcamp_handbook.md): Learners often ask how many modules remain, which employers fit their salary target, what to improve before an interview and why a python ass
+  [HumanMessage] learner->orchestrator :: grade my code
+  [router] intent=assess
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'print(110)'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":70,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":77,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +7/15: add a docstring or comment
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":87,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +7/15: add a docstring or comment
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] orchestrator->learner :: Grade: 87/100 - PASS - [correctness] +60/60: output '110' matches the expected output - [error_handling] +10/15: runs cleanly but has no try/except for bad input - [readability] +7/15: add a docstring or comments - [effi
+  [HumanMessage] learner->orchestrator :: How do I stop the bot forgetting me between sessions?
+  [router] intent=advise
+  [rag] attempt 1 query='How do I stop the bot forgetting me between sessions?' -> 1 chunks, 6.5 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How do I stop the bot forgetting me between sessions? context amnesia MemorySaver checkpoi'
+  [rag] attempt 2 query='How do I stop the bot forgetting me between sessions? context amnesia ' -> 5 chunks, 5.1 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_25054f91 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_langgraph_memory_threads.md): When the same thread id is used again the graph resumes with the stored messages, giving multi-turn memory and preventing context amnesia across sessions. MemorySaver
+  [HumanMessage] learner->orchestrator :: what about my second employer?
+  [router] intent=advise
+  [rag] attempt 1 query='what about my second employer?' -> 1 chunks, 5.6 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_60cae3d1 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (sprints_bootcamp_handbook.md): The platform stores the conversation under the learner's own thread so that a follow-up such as what about my second employer is understood in context. Advisors compare
+  [HumanMessage] learner->orchestrator :: How many modules have I completed?
+  [router] intent=advise
+  [rag] attempt 1 query='How many modules have I completed?' -> 1 chunks, 5.2 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How many modules have I completed? completed modules readiness status track'
+  [rag] attempt 2 query='How many modules have I completed? completed modules readiness status ' -> 3 chunks, 5.0 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How many modules have I completed? completed modules readiness status track completed modu'
+  [rag] attempt 3 query='How many modules have I completed? completed modules readiness status ' -> 3 chunks, 5.1 ms (budget ok=True), sufficient=False
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1003'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1003; name=Karim Hassan; track=Frontend; completed_modules=15; python_score=88; target_salary_egp=15000; preferred_employers=Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_f48f9d26 :: learner_id=SPR-1003; name=Karim Hassan; track=Frontend; completed_modules=15; python_score=88; target_salary_egp=15000; preferred_employers=Swvl; readiness=Ready for Placement
+  [AIMessage] orchestrator->learner :: Unable to verify: no curriculum passage answered this question reliably (search attempts: 3). Karim Hassan (SPR-1003, Frontend): 15 modules completed, python score 88, target 15,000 EGP/month, preferred employers Swvl, s
+  [HumanMessage] learner->orchestrator :: How do I stop the bot forgetting me between sessions?
+  [router] intent=advise
+  [rag] attempt 1 query='How do I stop the bot forgetting me between sessions?' -> 1 chunks, 5.3 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'How do I stop the bot forgetting me between sessions? context amnesia MemorySaver checkpoi'
+  [rag] attempt 2 query='How do I stop the bot forgetting me between sessions? context amnesia ' -> 5 chunks, 5.1 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_7cdf3395 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_langgraph_memory_threads.md): When the same thread id is used again the graph resumes with the stored messages, giving multi-turn memory and preventing context amnesia across sessions. MemorySaver
+  [HumanMessage] learner->orchestrator :: which spices go in koshari
+  [router] intent=advise
+  [rag] attempt 1 query='which spices go in koshari' -> 3 chunks, 5.6 ms (budget ok=True), sufficient=False
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1002'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [ToolMessage] sql-tool tool_call_id=call_4cef32d4 :: learner_id=SPR-1002; name=Mona Ali; track=Backend; completed_modules=8; python_score=78; target_salary_egp=18000; preferred_employers=Vodafone Egypt, e& Egypt; readiness=In Progress
+  [AIMessage] orchestrator->learner :: Unable to verify: no curriculum passage answered this question reliably (search attempts: 1). Mona Ali (SPR-1002, Backend): 8 modules completed, python score 78, target 18,000 EGP/month, preferred employers Vodafone Egyp
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'def f():\n    """doc"""\n    return 110\n\nprint(f())\n'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":70,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":85,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +15/15: has a docstring or commen
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":95,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +15/15: has a docstring or commen
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'print(110)'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["still not good enough"]}
+  [loop] refinement 1/3: ['still not good enough']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["still not good enough"]}
+  [loop] refinement 2/3: ['still not good enough']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["still not good enough"]}
+  [loop] refinement 3/3: ['still not good enough']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["still not good enough"]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'import os'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: Unable to verify: import of os is not allowed in the sandbox
+  [HumanMessage] learner->orchestrator :: Recommend me for a placement at Fawry
+  [router] intent=advise
+  [rag] attempt 1 query='Recommend me for a placement at Fawry' -> 2 chunks, 6.8 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1001'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_b3e30e44 :: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] human decision: approve
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_evaluator_optimizer_hitl_protocols.md, sprints_bootcamp_handbook.md): In the career orchestrator a placement recommendation for a tier-1 partner such as Fawry is never released before a human appr
+  [HumanMessage] learner->orchestrator :: Recommend me for a placement at Fawry
+  [router] intent=advise
+  [rag] attempt 1 query='Recommend me for a placement at Fawry' -> 2 chunks, 5.8 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1001'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_a60f5fb2 :: learner_id=SPR-1001; name=Ahmed Youssef; track=Advanced Agentic AI; completed_modules=12; python_score=95; target_salary_egp=30000; preferred_employers=Fawry, Swvl; readiness=Ready for Placement
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] tier-1 partner 'Fawry' -> pausing for human approval
+  [HITL] human decision: reject
+  [AIMessage] orchestrator->learner :: From the curriculum (s2_evaluator_optimizer_hitl_protocols.md, sprints_bootcamp_handbook.md): In the career orchestrator a placement recommendation for a tier-1 partner such as Fawry is never released before a human appr
+  [HumanMessage] learner->orchestrator :: Can you recommend me for a job placement?
+  [router] intent=advise
+  [rag] attempt 1 query='Can you recommend me for a job placement?' -> 1 chunks, 5.3 ms (budget ok=True), sufficient=False
+  [rag] reflection: context insufficient, reformulating -> 'Can you recommend me for a job placement? tier-1 partner human approval placement recommen'
+  [rag] attempt 2 query='Can you recommend me for a job placement? tier-1 partner human approva' -> 3 chunks, 4.3 ms (budget ok=True), sufficient=True
+  [AIMessage] advisor-react tool_calls=lookup_learner({'learner_id': 'SPR-1003'}) :: 
+  [AIMessage] advisor-react :: Learner record retrieved: learner_id=SPR-1003; name=Karim Hassan; track=Frontend; completed_modules=15; python_score=88; target_salary_egp=15000; preferred_employers=Swvl; readiness=Ready for Placement
+  [ToolMessage] sql-tool tool_call_id=call_8ad1adc9 :: learner_id=SPR-1003; name=Karim Hassan; track=Frontend; completed_modules=15; python_score=88; target_salary_egp=15000; preferred_employers=Swvl; readiness=Ready for Placement
+  [AIMessage] orchestrator->learner :: From the curriculum (sprints_bootcamp_handbook.md): This human approval rule exists because a poor introduction to a tier-1 partner can damage the relationship for the whole cohort. Every placement recommendation address
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'def even_sum(n):\n    """Sum of even numbers up to n."""\n    '}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":75,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +15/15: uses try/except around the risky step"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":90,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +15/15: uses try/except around the risky step","[readability] +15/15: has a docstring or comments explaini
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":100,"feedback_points":["[correctness] +60/60: output '110' matches the expected output","[error_handling] +15/15: uses try/except around the risky step","[readability] +15/15: has a docstring or comments explain
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'w = "sprints"\nr = ""\nfor i in range(len(w)):\n    for j in ra'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "stnirps", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output 'stnirps' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":70,"feedback_points":["[correctness] +60/60: output 'stnirps' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":77,"feedback_points":["[correctness] +60/60: output 'stnirps' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +7/15: add a docstring or com
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":81,"feedback_points":["[correctness] +60/60: output 'stnirps' matches the expected output","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +7/15: add a docstring or com
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'total = 0\nfor n in range(1, 21):\n    if n % 2 == 0:\n        '}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "", "error": "NameError: name 'totl' is not defined. Did you mean: 'total'?", "returncode": 1}
+  [AIMessage] grader :: {"score":0,"feedback_points":["[correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else"],"pass_status":"fail"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":0,"feedback_points":["[correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else","[error_handling] +0/15: no error handling and the r
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":7,"feedback_points":["[correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else","[error_handling] +0/15: no error handling and the r
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":17,"feedback_points":["[correctness] +0/60: the program crashed (NameError: name 'totl' is not defined. Did you mean: 'total'?); fix this before anything else","[error_handling] +0/15: no error handling and the 
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': '# count vowels\ntext = "agentic orchestration"\nprint(len(text'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "21", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":20,"feedback_points":["[correctness] +20/60: output '21' differs from the expected '8'"],"pass_status":"fail"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'error_handling' was not assessed","required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 1/3: ["required criterion 'error_handling' was not assessed", "required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":30,"feedback_points":["[correctness] +20/60: output '21' differs from the expected '8'","[error_handling] +10/15: runs cleanly but has no try/except for bad input"],"pass_status":"fail"}
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'readability' was not assessed","required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 2/3: ["required criterion 'readability' was not assessed", "required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":45,"feedback_points":["[correctness] +20/60: output '21' differs from the expected '8'","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +15/15: has a docstring or comme
+  [AIMessage] judge :: {"approved":false,"issues":["required criterion 'efficiency' was not assessed"]}
+  [loop] refinement 3/3: ["required criterion 'efficiency' was not assessed"]
+  [AIMessage] grader :: {"score":55,"feedback_points":["[correctness] +20/60: output '21' differs from the expected '8'","[error_handling] +10/15: runs cleanly but has no try/except for bad input","[readability] +15/15: has a docstring or comme
+  [AIMessage] judge :: {"approved":true,"issues":[]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'print(110)'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: {"stdout": "110", "error": "", "returncode": 0}
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["never satisfied"]}
+  [loop] refinement 1/3: ['never satisfied']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["never satisfied"]}
+  [loop] refinement 2/3: ['never satisfied']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["never satisfied"]}
+  [loop] refinement 3/3: ['never satisfied']
+  [AIMessage] grader :: {"score":60,"feedback_points":["[correctness] +60/60: output '110' matches the expected output"],"pass_status":"pass"}
+  [AIMessage] judge :: {"approved":false,"issues":["never satisfied"]}
+  [AIMessage] assessor->tools tool_calls=python_repl({'code': 'import os\nprint(1)'}) :: 
+  [ToolMessage] tools->assessor tool_call_id=repl-1 :: Unable to verify: import of os is not allowed in the sandbox

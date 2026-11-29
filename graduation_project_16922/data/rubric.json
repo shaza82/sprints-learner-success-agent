@@ -1,0 +1,29 @@
+{
+  "pass_mark": 60,
+  "criteria": [
+    {
+      "name": "correctness",
+      "points": 60,
+      "required": true,
+      "description": "stdout matches the expected output"
+    },
+    {
+      "name": "error_handling",
+      "points": 15,
+      "required": true,
+      "description": "try/except earns 15; code that runs cleanly without error handling earns 10; a crash earns 0"
+    },
+    {
+      "name": "readability",
+      "points": 15,
+      "required": true,
+      "description": "docstring or comments earn 15; none earns 7"
+    },
+    {
+      "name": "efficiency",
+      "points": 10,
+      "required": true,
+      "description": "loop nesting depth <= 1 earns 10; nested loops earn 4"
+    }
+  ]
+}
